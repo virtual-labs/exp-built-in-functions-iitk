@@ -32,19 +32,19 @@ btn_2.onclick = function () {
     }
     else if (v[i] == 1) {
       document.getElementById("1").style.color = "red";
-      document.getElementById("r1").style.display = "block";
+      document.getElementById("r1").style.display = "table-cell";
       i++;
     }
     else if (v[i] == 2) {
       document.getElementById("2").style.color = "red";
-      document.getElementById("r1").style.display = "block";
+      document.getElementById("r1").style.display = "table-cell";
       document.getElementById("r2_1").innerHTML = rnd;
       i++;
     }
     else if (v[i] == 3) {
       document.getElementById("3").style.color = "red";
-      document.getElementById("r3").style.display = "block";
-      document.getElementById("r3_1").innerHTML = rnd;
+      document.getElementById("r3").style.display = "table-cell";
+      document.getElementById("r3").textContent = "Output : " + rnd;
       i++;
     }
 
@@ -73,19 +73,19 @@ else if (i >= 4) {
     }
     else if (v[i] == 1) {
         document.getElementById("1").style.color = "red";
-        document.getElementById("r1").style.display = "block";
+        document.getElementById("r1").style.display = "table-cell";
         i++;
     }
     else if (v[i] == 2) {
         document.getElementById("2").style.color = "red";
-        document.getElementById("r1").style.display = "block";
+        document.getElementById("r1").style.display = "table-cell";
         document.getElementById("r2_1").innerHTML = rnd;
         i++;
     }
     else if (v[i] == 3) {
         document.getElementById("3").style.color = "red";
-        document.getElementById("r3").style.display = "block";
-        document.getElementById("r3_1").innerHTML = rnd;
+        document.getElementById("r3").style.display = "table-cell";
+        document.getElementById("r3").textContent = "Output : " + rnd;
         i++;
     }
     else if (v[i] == 5) {
@@ -107,19 +107,19 @@ else if (i >= 4) {
 
     if (v[i] == 1) {
       document.getElementById("1").style.color = "red";
-      document.getElementById("r1").style.display = "block";
+      document.getElementById("r1").style.display = "table-cell";
       i++;
     }
     else if (v[i] == 2) {
       document.getElementById("2").style.color = "red";
-      document.getElementById("r1").style.display = "block";
+      document.getElementById("r1").style.display = "table-cell";
       document.getElementById("r2_1").innerHTML = rnd;
       i++;
     }
     else if (v[i] == 3) {
       document.getElementById("3").style.color = "red";
-      document.getElementById("r3").style.display = "block";
-      document.getElementById("r3_1").innerHTML = rnd;
+      document.getElementById("r3").style.display = "table-cell";
+      document.getElementById("r3").textContent = "Output : " + rnd;
       i++;
     }
     else if (v[i] == 5) {
