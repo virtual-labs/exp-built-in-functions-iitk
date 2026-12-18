@@ -8,6 +8,7 @@ var currentStep = 0;
 var inputValue = "";
 var pythonType = "";
 var pythonValue = "";
+var pythonDisplayValue = "";
 
 nextButton.disabled = true;
 
@@ -20,6 +21,14 @@ function getPythonType(value) {
 
   if (/^[+-]?(?:(?:\d+\.\d*|\.\d+)(?:e[+-]?\d+)?|\d+e[+-]?\d+)$/i.test(trimmedValue)) {
     return "float";
+  }
+
+  if (trimmedValue === "True" || trimmedValue === "False") {
+    return "bool";
+  }
+
+  if (trimmedValue === "None") {
+    return "NoneType";
   }
 
   if (trimmedValue === "()" ||
@@ -38,7 +47,7 @@ function getPythonType(value) {
     return "dict";
   }
 
-  return "str";
+  return getPythonStringLiteral(trimmedValue) === null ? "" : "str";
 }
 
 function findTopLevelSeparator(value, separator) {
@@ -93,6 +102,38 @@ function splitTopLevel(value, separator) {
   return parts;
 }
 
+function getPythonStringLiteral(value) {
+  var trimmedValue = value.trim();
+  var delimiter = trimmedValue.slice(0, 3);
+
+  if (delimiter !== "'''" && delimiter !== '"""') {
+    delimiter = trimmedValue[0];
+    if (delimiter !== "'" && delimiter !== '"') {
+      return null;
+    }
+  }
+
+  if (trimmedValue.length < delimiter.length * 2 ||
+      trimmedValue.slice(-delimiter.length) !== delimiter) {
+    return null;
+  }
+
+  var content = trimmedValue.slice(delimiter.length, -delimiter.length);
+  for (var i = 0; i < content.length; i++) {
+    if (content[i] === "\\") {
+      if (i + 1 >= content.length) {
+        return null;
+      }
+      i++;
+    } else if (delimiter.length === 1 && content[i] === delimiter ||
+               delimiter.length === 3 && content.slice(i, i + 3) === delimiter) {
+      return null;
+    }
+  }
+
+  return { literal: trimmedValue, value: content };
+}
+
 function formatDictionaryToken(value) {
   var trimmedValue = value.trim();
   if (!trimmedValue) {
@@ -102,14 +143,14 @@ function formatDictionaryToken(value) {
   if (/^[+-]?\d+$/.test(trimmedValue) ||
       /^[+-]?(?:(?:\d+\.\d*|\.\d+)(?:e[+-]?\d+)?|\d+e[+-]?\d+)$/i.test(trimmedValue) ||
       /^(None|True|False)$/.test(trimmedValue) ||
-      (/^(['"]).*\1$/.test(trimmedValue)) ||
+      getPythonStringLiteral(trimmedValue) !== null ||
       ((trimmedValue[0] === "(" && trimmedValue[trimmedValue.length - 1] === ")") ||
        (trimmedValue[0] === "[" && trimmedValue[trimmedValue.length - 1] === "]") ||
        (trimmedValue[0] === "{" && trimmedValue[trimmedValue.length - 1] === "}"))) {
     return trimmedValue;
   }
 
-  return toPythonStringLiteral(trimmedValue);
+  return null;
 }
 
 function getDictionaryLiteral(value) {
@@ -142,13 +183,47 @@ function getDictionaryLiteral(value) {
   return "{" + formattedEntries.join(", ") + "}";
 }
 
-function toPythonStringLiteral(value) {
-  return "'" + value
-    .replace(/\\/g, "\\\\")
-    .replace(/'/g, "\\'")
-    .replace(/\r/g, "\\r")
-    .replace(/\n/g, "\\n")
-    .replace(/\t/g, "\\t") + "'";
+function findUndefinedName(value) {
+  for (var i = 0; i < value.length; i++) {
+    var character = value[i];
+
+    if (character === "'" || character === '"') {
+      var delimiter = value.slice(i, i + 3);
+      if (delimiter !== "'''" && delimiter !== '"""') {
+        delimiter = character;
+      }
+
+      i += delimiter.length;
+      while (i < value.length) {
+        if (value[i] === "\\") {
+          i += 2;
+        } else if (value.slice(i, i + delimiter.length) === delimiter) {
+          i += delimiter.length - 1;
+          break;
+        } else {
+          i++;
+        }
+      }
+      continue;
+    }
+
+    var numberMatch = value.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
+    if (numberMatch) {
+      i += numberMatch[0].length - 1;
+      continue;
+    }
+
+    var nameMatch = value.slice(i).match(/^[A-Za-z_][A-Za-z0-9_]*/);
+    if (nameMatch) {
+      var name = nameMatch[0];
+      if (name !== "True" && name !== "False" && name !== "None") {
+        return name;
+      }
+      i += name.length - 1;
+    }
+  }
+
+  return null;
 }
 
 startButton.onclick = function () {
@@ -158,10 +233,36 @@ startButton.onclick = function () {
     return;
   }
 
+  if (/[%^&!@#$*]/.test(inputValue)) {
+    alert("Invalid input: special characters % ^ & ! @ # $ * are not allowed.");
+    return;
+  }
+
+  var trimmedValue = inputValue.trim();
+  var dictionaryLiteral = getDictionaryLiteral(trimmedValue);
+  if (hasTopLevelSeparator(trimmedValue, ":") &&
+      trimmedValue[0] !== "{" && dictionaryLiteral === null) {
+    alert("SyntaxError: invalid syntax.");
+    return;
+  }
+
+  var undefinedName = findUndefinedName(trimmedValue);
+  if (undefinedName !== null) {
+    alert("NameError: name '" + undefinedName + "' is not defined.");
+    return;
+  }
+
   pythonType = getPythonType(inputValue);
+  if (!pythonType) {
+    alert("SyntaxError: invalid syntax.");
+    return;
+  }
+
   pythonValue = pythonType === "dict"
-    ? getDictionaryLiteral(inputValue)
-    : pythonType === "str" ? toPythonStringLiteral(inputValue) : inputValue.trim();
+    ? dictionaryLiteral
+    : pythonType === "str" ? getPythonStringLiteral(inputValue).literal : trimmedValue;
+  var stringLiteral = getPythonStringLiteral(inputValue);
+  pythonDisplayValue = pythonType === "str" ? stringLiteral.value : pythonValue;
   document.getElementById("input-value").textContent = pythonValue;
   stepPanel.style.display = "block";
   startButton.disabled = true;
@@ -180,7 +281,7 @@ nextButton.onclick = function () {
   if (currentStep === 0) {
     document.getElementById("r0").style.display = "table-cell";
     document.getElementById("r2").style.display = "table-cell";
-    document.getElementById("r2").textContent = pythonType === "str" ? inputValue : pythonValue;
+    document.getElementById("r2").textContent = pythonDisplayValue;
   } else if (currentStep === 1) {
     document.getElementById("r1").style.display = "table-cell";
     document.getElementById("r3").style.display = "table-cell";
