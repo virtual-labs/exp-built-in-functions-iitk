@@ -19,10 +19,10 @@ ii. String<br>
 iii. Float<br>
 type() method returns class type of the argument(object) passed as parameter. type() function is mostly used for debugging purposes.<br><br>
 Syntax : type(object)<br><br>
-Program:<br><br>
+<!-- Program:<br><br>
 <img src="images/img3.PNG"><br><br>
 Output:<br><br>
-<class 'dict'><br><br>
+<class 'dict'><br><br> -->
 Program:<br><br>
 <img src="images/img4.PNG"><br><br>
 Output:<br><br>

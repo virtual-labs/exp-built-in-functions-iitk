@@ -392,7 +392,7 @@
 
                 <br>
                 <div class="tn">
-                    <input type="text" class="form-control input-sm" id="input_2" placeholder="Enter Something"><br>
+                    <input type="text" class="form-control input-sm" id="input_2" placeholder="Enter integer, float, or quoted string"><br>
                     <button class="btn btn-default" id="btn_1">Start</button><br>
                     <button class="btn btn-primary" id="btn_2">Next</button>
                     <button class="btn btn-primary" id="btn_3">Reset</button>
@@ -403,10 +403,9 @@
         <div class="block3">
             <div class="header2">Step Execute</div><br><br><br><b>
 <div class="step1" id="id" style="display:none;text-align:left;">
-  <p id="1">def identity(a):</p>
-<p id="2" style="padding-left:10px;">c = id(a)</p>
-<p id="3" style="padding-left:10px;">print(c)</p>
-<p id="5"><b>identity(a)</b></p>
+  <p id="1">a = <span id="input-value"></span></p>
+  <p id="2" style="padding-left:10px;">c = type(a)</p>
+  <p id="3" style="padding-left:10px;">print(c)</p>
   </div>
 </b>
         </div>
@@ -419,15 +418,16 @@
                     <th>Values</th>
                 </tr>
                 <tr>
+                    <td id="r0" style="display:none">a :</td>
+                    <td id="r2" style="display:none"></td>
+                </tr>
+                <tr>
                     <td id="r1" style="display:none">c :</td>
-                    <td id="r2"></td>
-                </tr>
-                <tr>
-                    <td id="r4">Output :</td>
-                </tr>
-                <tr>
                     <td id="r3" style="display:none"></td>
-                    <td id="r5"></td>
+                </tr>
+                <tr>
+                    <td id="r4" style="display:none">Output :</td>
+                    <td id="r5" style="display:none"></td>
                 </tr>
             </table>
         </div>
